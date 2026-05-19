@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculator</title>
+
+  <!-- ============================================================
+       STYLES
+       Sections:
+         1. Reset & Base
+         2. Layout
+         3. Display
+         4. Button Grid
+         5. Button Variants
+  ============================================================ -->
+  <style>
+
+    /* ----- 1. Reset & Base ----- */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f0f4ff;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    /* ----- 2. Layout ----- */
+    .calculator {
+      width: min(300px, 100%);
+      margin: 1rem;
+      background: #ffffff;
+      border-radius: 24px;
+      overflow: hidden;
+      border: 1px solid #e0e0e0;
+      box-shadow: 0 8px 32px rgba(99, 102, 241, 0.10);
+    }
+
+    /* ----- 6. Mobile Responsive ----- */
+    @media (max-width: 400px) {
+      body {
+        align-items: flex-end;        /* calculator screen ke bottom pe */
+        background: #6366f1;          /* display color se match karta hai */
+      }
+
+      .calculator {
+        width: 100%;
+        margin: 0;
+        border-radius: 24px 24px 0 0;  /* sirf top corners rounded */
+        border-bottom: none;
+      }
+
+      .display {
+        padding: 2rem 1.5rem 1.5rem;
+      }
+
+      .display__expression {
+        font-size: 15px;
+      }
+
+      .display__current-value {
+        font-size: 52px;              /* bada number */
+      }
+
+      .btn {
+        height: 82px;                 /* bade touch targets */
+        font-size: 22px;
+      }
+    }
+
+    /* ----- 3. Display ----- */
+    .display {
+      background: #6366f1;
+      padding: 1.5rem 1.25rem 1.2rem;
+      text-align: right;
+    }
+
+    .display__expression {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.6);
+      min-height: 18px;
+      margin-bottom: 4px;
+      font-family: monospace;
+    }
+
+    .display__current-value {
+      font-size: 38px;
+      font-weight: 600;
+      color: #ffffff;
+      font-family: monospace;
+      word-break: break-all;
+      line-height: 1.2;
+    }
+
+    /* ----- 4. Button Grid ----- */
+    .button-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background: #e8e8f0;
+    }
+
+    .btn {
+      border: none;
+      height: 70px;
+      font-size: 18px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: filter 0.1s, transform 0.08s;
+      font-family: monospace;
+    }
+
+    .btn:hover  { filter: brightness(0.95); }
+    .btn:active { filter: brightness(0.92); transform: scale(0.96); }
+
+    /* ----- 5. Button Variants ----- */
+
+    /* Number buttons */
+    .btn--number {
+      background: #f8f8fc;
+      color: #222;
+    }
+
+    /* Utility buttons (sign, percent) */
+    .btn--utility {
+      background: #e8eaf6;
+      color: #3730a3;
+    }
+
+    /* Operator buttons */
+    .btn--operator {
+      background: #6366f1;
+      color: #ffffff;
+    }
+
+    /* Equals button */
+    .btn--equals {
+      background: #10b981;
+      color: #ffffff;
+    }
+
+    /* Clear button */
+    .btn--clear {
+      background: #f43f5e;
+      color: #ffffff;
+    }
+
+    /* Zero key spans two columns */
+    .btn--wide {
+      grid-column: span 2;
+    }
+
+  </style>
+</head>
+<body>
+
+<!-- ============================================================
+     MARKUP
+============================================================ -->
+<div class="calculator">
+
+  <!-- Display -->
+  <div class="display">
+    <div class="display__expression"  id="expressionDisplay"></div>
+    <div class="display__current-value" id="currentValueDisplay">0</div>
+  </div>
+
+  <!-- Button Grid -->
+  <div class="button-grid">
+
+    <!-- Row 1: Utility + Divide -->
+    <button class="btn btn--clear"    onclick="clearAll()">AC</button>
+    <button class="btn btn--utility"  onclick="toggleSign()">+/−</button>
+    <button class="btn btn--utility"  onclick="applyPercent()">%</button>
+    <button class="btn btn--operator" onclick="setOperator('/')">÷</button>
+
+    <!-- Row 2: 7 8 9 × -->
+    <button class="btn btn--number"   onclick="appendDigit('7')">7</button>
+    <button class="btn btn--number"   onclick="appendDigit('8')">8</button>
+    <button class="btn btn--number"   onclick="appendDigit('9')">9</button>
+    <button class="btn btn--operator" onclick="setOperator('*')">×</button>
+
+    <!-- Row 3: 4 5 6 − -->
+    <button class="btn btn--number"   onclick="appendDigit('4')">4</button>
+    <button class="btn btn--number"   onclick="appendDigit('5')">5</button>
+    <button class="btn btn--number"   onclick="appendDigit('6')">6</button>
+    <button class="btn btn--operator" onclick="setOperator('-')">−</button>
+
+    <!-- Row 4: 1 2 3 + -->
+    <button class="btn btn--number"   onclick="appendDigit('1')">1</button>
+    <button class="btn btn--number"   onclick="appendDigit('2')">2</button>
+    <button class="btn btn--number"   onclick="appendDigit('3')">3</button>
+    <button class="btn btn--operator" onclick="setOperator('+')">+</button>
+
+    <!-- Row 5: 0 . = -->
+    <button class="btn btn--number btn--wide" onclick="appendDigit('0')">0</button>
+    <button class="btn btn--number"           onclick="appendDecimalPoint()">.</button>
+    <button class="btn btn--equals"           onclick="evaluateExpression()">=</button>
+
+  </div>
+</div>
+
+
+<!-- ============================================================
+     JAVASCRIPT
+     Sections:
+       1. State
+       2. Display Helpers
+       3. Core Calculation
+       4. Button Handlers
+       5. Keyboard Support
+============================================================ -->
+<script>
+
+  /* ---- 1. State ---- */
+  const OPERATOR_SYMBOLS = { '/': '÷', '*': '×', '-': '−', '+': '+' };
+  const MAX_DIGIT_LENGTH = 12;
+  const MAX_DISPLAY_LENGTH = 10;
+
+  let currentValue   = '0';   // Number currently shown on display
+  let previousValue  = '';    // Left-hand operand stored after operator press
+  let activeOperator = '';    // Pending operator: +  −  ×  ÷
+  let justEvaluated  = false; // True right after pressing "="
+
+
+  /* ---- 2. Display Helpers ---- */
+
+  /** Formats a numeric string for the main display. */
+  function formatDisplayValue(value) {
+    if (value === 'Error') return 'Error';
+    return value.length > MAX_DISPLAY_LENGTH
+      ? parseFloat(value).toExponential(3)
+      : value;
+  }
+
+  /** Builds the expression line shown above the main number. */
+  function buildExpressionText() {
+    if (!previousValue || !activeOperator) return '';
+    return `${previousValue} ${OPERATOR_SYMBOLS[activeOperator]}`;
+  }
+
+  /** Pushes current state to the DOM. */
+  function updateDisplay() {
+    document.getElementById('currentValueDisplay').textContent =
+      formatDisplayValue(currentValue);
+    document.getElementById('expressionDisplay').textContent =
+      buildExpressionText();
+  }
+
+
+  /* ---- 3. Core Calculation ---- */
+
+  /**
+   * Performs the arithmetic and stores the result in currentValue.
+   * Returns early if operands or operator are missing, or on divide-by-zero.
+   */
+  function calculate() {
+    if (!previousValue || !activeOperator) return;
+
+    const leftOperand  = parseFloat(previousValue);
+    const rightOperand = parseFloat(currentValue);
+
+    if (activeOperator === '/' && rightOperand === 0) {
+      currentValue   = 'Error';
+      previousValue  = '';
+      activeOperator = '';
+      updateDisplay();
+      return;
+    }
+
+    const resultMap = {
+      '+': leftOperand + rightOperand,
+      '-': leftOperand - rightOperand,
+      '*': leftOperand * rightOperand,
+      '/': leftOperand / rightOperand,
+    };
+
+    currentValue   = parseFloat(resultMap[activeOperator].toFixed(10)).toString();
+    previousValue  = '';
+    activeOperator = '';
+  }
+
+
+  /* ---- 4. Button Handlers ---- */
+
+  /** Appends a digit to the current value. */
+  function appendDigit(digit) {
+    if (justEvaluated) {
+      currentValue  = digit;
+      justEvaluated = false;
+    } else {
+      currentValue =
+        currentValue === '0'
+          ? digit
+          : currentValue.length < MAX_DIGIT_LENGTH
+            ? currentValue + digit
+            : currentValue;
+    }
+    updateDisplay();
+  }
+
+  /** Appends a decimal point if one doesn't already exist. */
+  function appendDecimalPoint() {
+    if (justEvaluated) { currentValue = '0.'; justEvaluated = false; }
+    else if (!currentValue.includes('.')) currentValue += '.';
+    updateDisplay();
+  }
+
+  /** Stores the chosen operator and moves currentValue to previousValue. */
+  function setOperator(operator) {
+    if (previousValue && activeOperator && !justEvaluated) calculate();
+    previousValue  = currentValue;
+    activeOperator = operator;
+    justEvaluated  = false;
+    currentValue   = '0';
+    updateDisplay();
+  }
+
+  /** Triggers the calculation and marks the state as evaluated. */
+  function evaluateExpression() {
+    calculate();
+    justEvaluated = true;
+    updateDisplay();
+  }
+
+  /** Resets the calculator to its initial state. */
+  function clearAll() {
+    currentValue   = '0';
+    previousValue  = '';
+    activeOperator = '';
+    justEvaluated  = false;
+    updateDisplay();
+  }
+
+  /** Removes the last character, or resets to '0' if only one digit remains. */
+  function deleteLastCharacter() {
+    currentValue = currentValue.length > 1 ? currentValue.slice(0, -1) : '0';
+    updateDisplay();
+  }
+
+  /** Flips the sign of the current value. */
+  function toggleSign() {
+    currentValue = (parseFloat(currentValue) * -1).toString();
+    updateDisplay();
+  }
+
+  /** Converts the current value to its percentage equivalent. */
+  function applyPercent() {
+    currentValue = (parseFloat(currentValue) / 100).toString();
+    updateDisplay();
+  }
+
+
+  /* ---- 5. Keyboard Support ---- */
+  document.addEventListener('keydown', (event) => {
+    const key = event.key;
+
+    if ('0123456789'.includes(key))          appendDigit(key);
+    else if (key === '.')                     appendDecimalPoint();
+    else if (['+', '-', '*', '/'].includes(key)) setOperator(key);
+    else if (key === 'Enter' || key === '=') evaluateExpression();
+    else if (key === 'Backspace')            deleteLastCharacter();
+    else if (key === 'Escape')               clearAll();
+  });
+
+</script>
+
+</body>
+</html>
